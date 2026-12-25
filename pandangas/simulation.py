@@ -25,25 +25,40 @@ from scipy.optimize import fsolve
 from thermo.chemical import Chemical
 
 
+# Property methods that reproduce the reference values of the tests, which
+# were computed in 2019 with an older thermo release. Newer thermo releases
+# default to other methods, and the results then move by about 1 %.
+VISCOSITY_METHOD = "DIPPR_PERRY_8E"
+DENSITY_METHOD = "EOS"
+
+
+def _gas(t, p):
+    """Natural gas (methane) at temperature ``t`` in K and pressure ``p`` in Pa."""
+    gas = Chemical('natural gas', T=t, P=p)
+    gas.ViscosityGas.method = VISCOSITY_METHOD
+    gas.VolumeGas.method_P = DENSITY_METHOD
+    return gas
+
+
 def _scaled_loads_as_dict(net):
-    loads = {row[1]: round(row[2]*row[4]/net.LHV, 6) for _, row in net.load.iterrows()}  # kW to kg/s
+    loads = {row.iloc[1]: round(row.iloc[2]*row.iloc[4]/net.LHV, 6) for _, row in net.load.iterrows()}  # kW to kg/s
     stations = {}
     for _, row in net.res_station.iterrows():
-        idx_stat = get_index(row[0], net.station)
-        stations[net.station.at[idx_stat, "bus_high"]] = round(row[1], 6)
+        idx_stat = get_index(row.iloc[0], net.station)
+        stations[net.station.at[idx_stat, "bus_high"]] = round(row.iloc[1], 6)
     loads.update(stations)
     return loads
 
 
 def _p_nom_feed_as_dict(net):
-    feed = {row[1]: row[3] for _, row in net.feeder.iterrows()}
-    stat = {row[2]: row[4] for _, row in net.station.iterrows()}
+    feed = {row.iloc[1]: row.iloc[3] for _, row in net.feeder.iterrows()}
+    stat = {row.iloc[2]: row.iloc[4] for _, row in net.station.iterrows()}
     feed.update(stat)
     return feed
 
 
 def _p_min_loads_as_dict(net):
-    return {row[1]: row[3] for _, row in net.load.iterrows()}
+    return {row.iloc[1]: row.iloc[3] for _, row in net.load.iterrows()}
 
 
 def _i_mat(graph):
@@ -105,7 +120,7 @@ def _eq_model(x, *args):
 def _run_sim(net, level="BP", t_grnd=10+273.15):
     g = top.graphs_by_level_as_dict(net)[level]
 
-    gas = Chemical('natural gas', T=t_grnd, P=net.LEVELS[level])
+    gas = _gas(t_grnd, net.LEVELS[level])
 
     x0 = _init_variables(g, net.LEVELS[level])
     i_mat = _i_mat(g)

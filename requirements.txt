@@ -1,2 +1,10 @@
-# The next line will install dependencies from "setup.py" and the package itself.
-.
+# The workflow's own Python dependencies. The build installs perd-worker
+# itself, so it is not listed here. The original pins only lower bounds in
+# setup.py, and these versions are the ones the reproduction ran with.
+numpy==2.4.1
+scipy==1.18.1
+pandas==3.1.2
+networkx==3.7
+fluids==1.3.1
+chemicals==1.5.2
+thermo==0.6.1

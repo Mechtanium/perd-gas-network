@@ -108,8 +108,8 @@ def _check_level(net, bus_a, bus_b, same=True):
     if False, the method will check if the node have different pressure levels (default: True)
     :return:
     """
-    lev_a = net.bus.loc[net.bus.name == bus_a, "level"].all()
-    lev_b = net.bus.loc[net.bus.name == bus_b, "level"].all()
+    lev_a = net.bus.loc[net.bus.name == bus_a, "level"].iloc[0]
+    lev_b = net.bus.loc[net.bus.name == bus_b, "level"].iloc[0]
 
     if same:
         try:

@@ -37,7 +37,7 @@ def test_i_mat(fix_create):
 
 
 def test_dp_from_m_dot():
-    gas = Chemical('natural gas', T=10+273.15, P=4.5E5)
+    gas = sim._gas(10+273.15, 4.5E5)
     material = fluids.nearest_material_roughness('steel', clean=True)
     eps = fluids.material_roughness(material)
     assert round(sim._dp_from_m_dot_vec(0.005, 100, 0.05, eps, gas).tolist(), 1) == 61.8
@@ -52,8 +52,7 @@ def test_run_sim(fix_create):
     assert m_dot_nodes == {'BUS1': -0.000656, 'BUS2': 0.000262, 'BUS3': 0.000394}
 
 
-@pytest.fixture()
-def fix_create_full_mp():
+def create_full_mp():
     net = pg.create_empty_network()
 
     busf = pg.create_bus(net, level="MP", name="BUSF")
@@ -78,8 +77,11 @@ def fix_create_full_mp():
     return net
 
 
+fix_create_full_mp = pytest.fixture()(create_full_mp)
+
+
 def test_run_sim_mp(fix_create):
-    net = fix_create_full_mp()
+    net = create_full_mp()
     p_nodes, m_dot_pipes, m_dot_nodes, gas = sim._run_sim(net, level="MP")
     assert round(gas.rho, 3) == 0.683
     assert p_nodes == {'BUS1': 89968.3, 'BUS2': 89949.1, 'BUS3': 89945.3, 'BUSF': 90000.0}

@@ -1,0 +1,16 @@
+# PERD's build and Store settings for this workflow.
+# Guide: https://perd.app/docs/workflows/publishing/#compute-class-perdtoml
+
+[compute]
+# small is 2 vCPU and 8 GiB. Measured on 4 cores, simulate_network takes about
+# 1 s on the bundled district, most of it for loading the property tables of
+# thermo, and compare_designs takes about 0.4 s for five designs with their
+# capacities. The worker peaks at about 235 MB, and the solver uses one core.
+class = "small"
+
+[workflow]
+summary = "Steady pressures and flows in natural gas distribution networks with the PandaNGas method, a spanning-tree benchmark and a comparison of pipe diameters by capacity."
+tags = ["gas-network", "pipeline", "distribution", "hydraulics", "simulation", "natural-gas", "design"]
+category = "Midstream"
+license = "Apache-2.0"
+homepage = "https://github.com/IntegrCiTy/PandaNGas"
